@@ -4,13 +4,13 @@
   "private": true,
   "description": "Google Apps Script automation project (MLBB Automation)",
   "scripts": {
-    "login": "clasp login",
+    "login": "clasp login --no-localhost",
     "pull": "clasp pull",
     "push": "clasp push",
-    "status": "clasp status",
-    "open": "clasp open"
+    "status": "clasp show-file-status",
+    "open": "clasp open-script"
   },
   "devDependencies": {
-    "@google/clasp": "^2.4.2"
+    "@google/clasp": "^3.0.0"
   }
 }
