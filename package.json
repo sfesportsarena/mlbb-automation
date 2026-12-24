@@ -1,0 +1,16 @@
+{
+  "name": "mlbb-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Google Apps Script automation project (MLBB Automation)",
+  "scripts": {
+    "login": "clasp login",
+    "pull": "clasp pull",
+    "push": "clasp push",
+    "status": "clasp status",
+    "open": "clasp open"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}

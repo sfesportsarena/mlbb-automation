@@ -1,0 +1,16 @@
+# Secrets & clasp credentials (NEVER commit these)
+.clasprc.json
+**/.clasprc.json
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+token.json
+
+# Node & OS files
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,7 @@
+# Never push repo metadata, secrets, or local dev files to Apps Script
+**/.gitkeep
+**/*.md
+**/node_modules/**
+.github/**
+package.json
+package-lock.json
