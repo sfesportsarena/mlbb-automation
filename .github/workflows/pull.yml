@@ -49,7 +49,15 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          if printf '%s' "$CLASPRC_JSON" | jq -e . >/dev/null 2>&1; then
+            printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          elif printf '%s' "$CLASPRC_JSON" | tr -d '[:space:]' | base64 -d > "$HOME/.clasprc.json" 2>/dev/null && jq -e . "$HOME/.clasprc.json" >/dev/null 2>&1; then
+            echo "Loaded CLASPRC_JSON from base64."
+          else
+            rm -f "$HOME/.clasprc.json"
+            echo "::error::CLASPRC_JSON is not valid JSON (or base64-encoded JSON). Re-copy ~/.clasprc.json cleanly without smart quotes or extra terminal text."
+            exit 1
+          fi
 
       - name: Pull project files into src/
         run: clasp pull
