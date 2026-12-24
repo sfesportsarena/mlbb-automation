@@ -10,6 +10,13 @@ on:
       - ".claspignore"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
+  # GITHUB_TOKEN commits made by the pull workflow do not trigger push workflows.
+  # Deploy after a successful Apps Script pull to keep the remote project synchronized.
+  workflow_run:
+    workflows:
+      - Pull from Google Apps Script
+    types:
+      - completed
 
 permissions:
   contents: read
@@ -21,6 +28,7 @@ concurrency:
 jobs:
   deploy:
     name: Push via clasp
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
