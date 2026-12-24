@@ -1,0 +1,72 @@
+name: Pull from Google Apps Script
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clasp-pull
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    name: Pull files via clasp
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate configuration
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLASPRC_JSON:-}" ]; then
+            echo "::error::CLASPRC_JSON secret is not set yet. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          SCRIPT_ID="$(jq -r '.scriptId // ""' .clasp.json)"
+          if [ -z "$SCRIPT_ID" ] || [ "$SCRIPT_ID" = "PASTE_YOUR_SCRIPT_ID_HERE" ]; then
+            echo "::error::scriptId in .clasp.json is missing or still a placeholder."
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install clasp
+        run: npm install -g @google/clasp@2
+
+      - name: Configure clasp credentials
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+
+      - name: Pull project files into src/
+        run: clasp pull
+
+      - name: Remove temporary credentials
+        if: always()
+        run: rm -f "$HOME/.clasprc.json"
+
+      - name: Commit and push pulled files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/
+          if git diff --staged --quiet; then
+            echo "No changes pulled from Apps Script."
+          else
+            git commit -m "chore: pull files from Google Apps Script"
+            git push
+          fi
