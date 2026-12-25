@@ -273,3 +273,23 @@ if (white) style.setForegroundColor('#FFFFFF');
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             } while (!last);
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               return out;
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               }
+
+/**
+ * Styles the DATE and TIME value placeholders on the schedule reveal slide.
+ * Both values deliberately share one font size so their visual weight stays consistent.
+ */
+function fitDateValues_(shapes, font) {
+  const family = font || 'Roboto';
+  const fontSize = 18;
+
+  shapes.forEach(shape => {
+    const range = shape.getText();
+    range.getTextStyle()
+      .setFontFamily(family)
+      .setFontSize(fontSize)
+      .setForegroundColor('#FFFFFF');
+    range.getParagraphStyle()
+      .setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER);
+    shape.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE);
+  });
+}
