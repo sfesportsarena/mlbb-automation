@@ -12,8 +12,7 @@
  */
 
 const SF_SYNC = Object.freeze({
-  SPREADSHEET_ID: '1Qf7WwlHzsF8-LcWNfHK2ibzHW5rXCa7eKLdVd4WK-4I',
-  MLBB_SPREADSHEET_ID: '11ml6f-hwei92MELE-B5PgPREG_Z1VfyO_V9Iz4dUXMA',
+  SPREADSHEET_ID: '11ml6f-hwei92MELE-B5PgPREG_Z1VfyO_V9Iz4dUXMA',
   SHEET_NAME: 'Form Responses 1',
   BUCKET: 'arena-registration-proofs',
   PAGE_SIZE: 50,
@@ -25,15 +24,11 @@ function installTournamentSheetSync() {
   if (!props.getProperty('SUPABASE_URL') || !props.getProperty('SUPABASE_SERVICE_ROLE_KEY')) {
     throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Script Properties first.');
   }
-  const ss = SpreadsheetApp.openById(SF_SYNC.SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(SF_SYNC.SHEET_NAME);
-  if (!sheet) throw new Error('The Free Fire Form Responses 1 tab was not found. No other tab was changed.');
-  validateResponseHeaders_(sheet);
-  const mlbbSpreadsheet = SpreadsheetApp.openById(SF_SYNC.MLBB_SPREADSHEET_ID);
-  const mlbbSheet = mlbbSpreadsheet.getSheetByName(SF_SYNC.SHEET_NAME);
-  if (!mlbbSheet) throw new Error('The MLBB Form Responses 1 tab was not found.');
-  const mlbbHeaders = mlbbSheet.getRange(1, 1, 1, mlbbSheet.getLastColumn()).getDisplayValues()[0];
-  if (mlbbHeaders.filter(value => String(value || '').trim()).length < 10) {
+  const spreadsheet = SpreadsheetApp.openById(SF_SYNC.SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(SF_SYNC.SHEET_NAME);
+  if (!sheet) throw new Error('The MLBB Form Responses 1 tab was not found. No other tab was changed.');
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0];
+  if (headers.filter(value => String(value || '').trim()).length < 10) {
     throw new Error('The MLBB Form Responses 1 tab does not contain the expected registration headers.');
   }
   ScriptApp.getProjectTriggers()
@@ -57,7 +52,7 @@ function syncTournamentRegistrations() {
 /** Website → each registration sheet linked to its tournament. */
 function syncWebsiteRegistrationsToSheets_() {
   const linkedTournaments = supabaseRequest_(
-    '/rest/v1/arena_tournaments?status=eq.published&form_source_url=not.is.null&select=id,name,form_source_url,form_source_tab_name,form_template_key,form_schema,game_starts_at,expiry_hours&limit=100',
+    '/rest/v1/arena_tournaments?status=eq.published&form_source_url=not.is.null&tournament_type=eq.mlbb_regular&select=id,name,form_source_url,form_source_tab_name,form_template_key,form_schema,game_starts_at,expiry_hours&limit=100',
     'get'
   ) || [];
   if (!linkedTournaments.length) return;
@@ -272,7 +267,7 @@ function markSyncError_(registrationId, message) {
  */
 function syncSpreadsheetRegistrationsToWebsite_() {
   const tournaments = supabaseRequest_(
-    '/rest/v1/arena_tournaments?status=eq.published&form_source_url=not.is.null&select=id,name,form_source_url,form_source_tab_name,form_template_key,form_schema,game_starts_at,expiry_hours&order=created_at.desc&limit=100',
+    '/rest/v1/arena_tournaments?status=eq.published&form_source_url=not.is.null&tournament_type=eq.mlbb_regular&select=id,name,form_source_url,form_source_tab_name,form_template_key,form_schema,game_starts_at,expiry_hours&order=created_at.desc&limit=100',
     'get'
   ) || [];
   uniqueSheetLinkedTournaments_(tournaments.filter(isTournamentSheetSyncActive_)).forEach(tournament => {
